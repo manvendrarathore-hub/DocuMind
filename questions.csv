@@ -1,0 +1,31 @@
+question,page
+What is sorting in computer science?,1
+Why are sorting algorithms important?,1
+Name six common sorting algorithms.,1
+How does Bubble Sort work?,1
+What happens during each pass of Bubble Sort?,2
+What is the worst-case time complexity of Bubble Sort?,2
+What is the basic idea behind Insertion Sort?,2
+How does Insertion Sort begin processing a list?,3
+How does Insertion Sort make space for the current element?,3
+What is the worst-case time complexity of Insertion Sort?,3
+How does Selection Sort divide the input list?,4
+How does Selection Sort find the next element to place?,5
+What happens after the minimum element is found in Selection Sort?,5
+What is the time complexity of Selection Sort in all cases?,5
+What strategy does Merge Sort follow?,6
+What are the three main steps of Merge Sort?,7
+What does the merge operation do in Merge Sort?,7
+How are two sorted subarrays combined during merging?,7
+What is Quick Sort?,10
+How does Quick Sort use a pivot element?,10
+What is partitioning in Quick Sort?,10
+How are the subarrays processed after partitioning in Quick Sort?,10
+Does Quick Sort require an explicit combining step?,10
+What is Radix Sort?,12
+How does Radix Sort distribute elements into buckets?,12
+In what order does Radix Sort process digit positions?,12
+What are searching algorithms used for?,12
+What is Binary Search?,13
+Why must the list be sorted before using Binary Search?,13
+How does Interpolation Search estimate the target position?,15

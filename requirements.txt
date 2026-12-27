@@ -1,0 +1,12 @@
+flask
+pypdf
+sentence-transformers
+faiss-cpu
+rank-bm25
+numpy
+requests
+pymongo
+mongomock
+bcrypt
+PyJWT
+python-dotenv

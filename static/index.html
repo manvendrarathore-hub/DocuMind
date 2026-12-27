@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DocuMind</title>
+<style>body{font:15px system-ui;max-width:760px;margin:auto;padding:16px;background:#0f172a;color:#e2e8f0}input,select,button{font:inherit;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:inherit;margin:3px}button{background:#4f46e5;cursor:pointer}.card{background:#1e293b;padding:12px;border-radius:10px;margin:10px 0;white-space:pre-wrap}</style>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
+<script>
+const html=htm.bind(React.createElement),{useState,useEffect}=React;
+function App(){
+ const [token,setToken]=useState(''),[email,setE]=useState(''),[pw,setP]=useState(''),[docs,setDocs]=useState([]),[doc,setDoc]=useState(''),[chat,setChat]=useState([]),[q,setQ]=useState(''),[quiz,setQuiz]=useState([]),[picks,setPicks]=useState({}),[msg,setMsg]=useState('');
+ async function api(path,body,method){
+  const file=body instanceof FormData;
+  const r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),headers:{Authorization:'Bearer '+token,...(body&&!file?{'Content-Type':'application/json'}:{})},body:file?body:body&&JSON.stringify(body)});
+  const d=await r.json().catch(()=>({error:'Request failed (file may be over 10 MB)'}));
+  if(!r.ok)throw Error(d.error);return d}
+ const run=async f=>{setMsg('Working...');try{await f();setMsg('')}catch(e){setMsg(e.message)}};
+ const load=async()=>setDocs(await api('docs'));
+ useEffect(()=>{if(token)run(async()=>{await load();setChat(await api('history'))})},[token]);
+ const login=a=>run(async()=>setToken((await api(a,{email,password:pw})).token));
+ if(!token)return html`<h1>DocuMind</h1><p>Ask your PDFs. Get answers with page numbers.</p><input placeholder="Email" onChange=${e=>setE(e.target.value)}/><input type="password" placeholder="Password (8+)" onChange=${e=>setP(e.target.value)}/><button onClick=${()=>login('login')}>Log in</button><button onClick=${()=>login('register')}>Register</button><p>${msg}</p>`;
+ return html`<h1>DocuMind</h1>
+ <input type="file" accept=".pdf" onChange=${e=>{const f=new FormData();f.append('file',e.target.files[0]);run(async()=>{await api('docs',f);await load()})}}/>
+ <div><select value=${doc} onChange=${e=>setDoc(e.target.value)}><option value="">All documents</option>${docs.map(d=>html`<option key=${d.id} value=${d.id}>${d.name}</option>`)}</select>
+ ${doc&&html`<button onClick=${()=>run(async()=>{await api('docs/'+doc,null,'DELETE');setDoc('');await load()})}>Delete</button>`}
+ <button onClick=${()=>run(async()=>{setPicks({});setQuiz(await api('quiz',{doc_id:doc}))})}>Make quiz</button></div>
+ ${quiz.map((x,i)=>html`<div class="card" key=${i}>${x.question}<br/>${x.options.map((o,j)=>html`<button key=${j} onClick=${()=>setPicks({...picks,[i]:j})}>${o}</button>`)}${i in picks&&html`<p>${picks[i]===x.answer?'Correct':'Answer: '+x.options[x.answer]} (page ${x.page})</p>`}</div>`)}
+ ${chat.map((c,i)=>html`<div class="card" key=${i}><b>${c.question}</b><br/>${c.answer}${c.sources.map((s,j)=>html`<details key=${j}><summary>${s.doc}, page ${s.page}</summary>${s.text}</details>`)}</div>`)}
+ <p>${msg}</p><input style=${{width:'70%'}} value=${q} placeholder="Ask a question" onChange=${e=>setQ(e.target.value)}/><button onClick=${()=>run(async()=>{const a=await api('ask',{question:q,doc_id:doc});setChat([...chat,a]);setQ('')})}>Ask</button>`}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>
