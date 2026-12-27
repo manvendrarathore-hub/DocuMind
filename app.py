@@ -1,9 +1,9 @@
-import os, secrets, datetime as dt
+import json, os, secrets, datetime as dt
 from functools import wraps
 import bcrypt, jwt
 from bson import ObjectId
 from dotenv import load_dotenv
-from flask import Flask, request, jsonify, g
+from flask import Flask, request, jsonify, g, Response
 import rag
 
 load_dotenv()
@@ -81,12 +81,22 @@ def ask():
     q = str(d.get("question", "")).strip()[:500]
     if not q: return err("Type a question")
     hits = rag.search(q, user_chunks(d.get("doc_id")))
-    try: a = rag.answer(q, hits)
+    try: out = rag.answer(q, hits)
     except Exception: return err("AI service failed or limit reached. Try again shortly.", 502)
-    item = {"question": q, "answer": a,
-            "sources": [{"doc": h["doc"], "page": h["page"], "text": h["text"][:250]} for h in hits]}
-    db.history.insert_one({**item, "user": g.user})
-    return jsonify(item)
+    sources = [{"doc": h["doc"], "page": h["page"], "text": h["text"][:250]} for h in hits]
+    user = g.user
+    def stream():
+        yield json.dumps({"sources": sources}) + "\n"
+        text = ""
+        try:
+            for part in ([out] if isinstance(out, str) else out):
+                text += part
+                yield json.dumps({"text": part}) + "\n"
+        except Exception:
+            yield json.dumps({"text": " [Answer interrupted]"}) + "\n"
+            return
+        db.history.insert_one({"question": q, "answer": text, "sources": sources, "user": user})
+    return Response(stream(), mimetype="application/x-ndjson")
 
 @app.get("/api/history")
 @auth

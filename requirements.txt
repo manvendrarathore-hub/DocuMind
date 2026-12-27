@@ -1,6 +1,6 @@
 flask
 pypdf
-sentence-transformers
+fastembed
 faiss-cpu
 rank-bm25
 numpy
@@ -10,3 +10,4 @@ mongomock
 bcrypt
 PyJWT
 python-dotenv
+gunicorn

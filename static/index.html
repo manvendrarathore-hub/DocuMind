@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DocuMind</title>
-<style>body{font:15px system-ui;max-width:760px;margin:auto;padding:16px;background:#0f172a;color:#e2e8f0}input,select,button{font:inherit;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:inherit;margin:3px}button{background:#4f46e5;cursor:pointer}.card{background:#1e293b;padding:12px;border-radius:10px;margin:10px 0;white-space:pre-wrap}</style>
+<style>*{box-sizing:border-box}body{font:15px/1.6 system-ui;max-width:780px;margin:auto;padding:24px 16px;min-height:100vh;background:radial-gradient(circle at top,#1e1b4b,#0b1020 60%) fixed;color:#e2e8f0}h1{font-size:34px;margin:0 0 12px;background:linear-gradient(90deg,#818cf8,#22d3ee);-webkit-background-clip:text;color:transparent}input,select,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #334155;background:#111827;color:inherit;margin:3px;max-width:100%}button{background:#4f46e5;border:0;cursor:pointer}button:hover{filter:brightness(1.2)}.card{background:#111827cc;border:1px solid #273449;padding:16px;border-radius:14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;color:#67e8f9}</style>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -14,6 +14,15 @@ function App(){
   const d=await r.json().catch(()=>({error:'Request failed (file may be over 10 MB)'}));
   if(!r.ok)throw Error(d.error);return d}
  const run=async f=>{setMsg('Working...');try{await f();setMsg('')}catch(e){setMsg(e.message)}};
+ async function ask(){
+  const r=await fetch('/api/ask',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({question:q,doc_id:doc})});
+  if(!r.ok)throw Error((await r.json()).error);
+  const item={question:q,answer:'',sources:[]},rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){const {done,value}=await rd.read();if(done)break;
+   buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+   for(const l of lines){const d=JSON.parse(l);if(d.sources)item.sources=d.sources;else item.answer+=d.text}
+   setChat([...chat,{...item}])}
+  setQ('')}
  const load=async()=>setDocs(await api('docs'));
  useEffect(()=>{if(token)run(async()=>{await load();setChat(await api('history'))})},[token]);
  const login=a=>run(async()=>setToken((await api(a,{email,password:pw})).token));
@@ -25,6 +34,6 @@ function App(){
  <button onClick=${()=>run(async()=>{setPicks({});setQuiz(await api('quiz',{doc_id:doc}))})}>Make quiz</button></div>
  ${quiz.map((x,i)=>html`<div class="card" key=${i}>${x.question}<br/>${x.options.map((o,j)=>html`<button key=${j} onClick=${()=>setPicks({...picks,[i]:j})}>${o}</button>`)}${i in picks&&html`<p>${picks[i]===x.answer?'Correct':'Answer: '+x.options[x.answer]} (page ${x.page})</p>`}</div>`)}
  ${chat.map((c,i)=>html`<div class="card" key=${i}><b>${c.question}</b><br/>${c.answer}${c.sources.map((s,j)=>html`<details key=${j}><summary>${s.doc}, page ${s.page}</summary>${s.text}</details>`)}</div>`)}
- <p>${msg}</p><input style=${{width:'70%'}} value=${q} placeholder="Ask a question" onChange=${e=>setQ(e.target.value)}/><button onClick=${()=>run(async()=>{const a=await api('ask',{question:q,doc_id:doc});setChat([...chat,a]);setQ('')})}>Ask</button>`}
+ <p>${msg}</p><input style=${{width:'70%'}} value=${q} placeholder="Ask a question" onChange=${e=>setQ(e.target.value)}/><button onClick=${()=>run(ask)}>Ask</button>`}
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 </script>
