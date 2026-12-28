@@ -77,5 +77,7 @@ render.yaml        Deployment settings
 - Passages from your PDFs are sent to Groq, so avoid private documents
 - Free tiers have rate and memory limits
 
+ Try it live: https://docu-mind-nine-kohl.vercel.app/
+
 ## Author
 Manvendra Singh
