@@ -1,39 +1,98 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DocuMind</title>
-<style>*{box-sizing:border-box}body{font:15px/1.6 system-ui;max-width:780px;margin:auto;padding:24px 16px;min-height:100vh;background:radial-gradient(circle at top,#1e1b4b,#0b1020 60%) fixed;color:#e2e8f0}h1{font-size:34px;margin:0 0 12px;background:linear-gradient(90deg,#818cf8,#22d3ee);-webkit-background-clip:text;color:transparent}input,select,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #334155;background:#111827;color:inherit;margin:3px;max-width:100%}button{background:#4f46e5;border:0;cursor:pointer}button:hover{filter:brightness(1.2)}.card{background:#111827cc;border:1px solid #273449;padding:16px;border-radius:14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;color:#67e8f9}</style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DocuMind</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15224a;--paper:#f7f9fc;--line:#dbe2f0;--mark:#ffe45c;--blue:#3454e0;--mint:#c9f3df;--rose:#ffd9df}
+*{box-sizing:border-box;margin:0}body{font:15px/1.6 'Bricolage Grotesque',system-ui;color:var(--ink);background:var(--paper)}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;transition:.15s}button:hover{border-color:var(--blue);transform:translateY(-1px)}button:disabled{opacity:.5;cursor:wait}
+.main{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}input{border:1px solid var(--line);border-radius:10px;padding:11px 14px;background:#fff;width:100%}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.04;font-weight:800;letter-spacing:-.02em}mark{background:var(--mark);color:var(--ink);padding:0 4px}
+.land{min-height:100vh;display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center;max-width:1100px;margin:auto;padding:32px}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:10px 10px 0 var(--ink);display:grid;gap:12px}.demo{font:18px/1.7 'Source Serif 4',serif;margin-top:28px;border-left:4px solid var(--mark);padding-left:18px}
+.app{display:grid;grid-template-columns:280px 1fr;height:100vh}aside{background:var(--ink);color:#fff;padding:22px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.drop{border:2px dashed #7d8cc4;border-radius:14px;padding:22px;text-align:center;cursor:pointer}.drop:hover,.drop.over{background:#ffffff14;border-color:var(--mark)}
+.doc{display:flex;gap:6px}.doc button{background:transparent;color:#fff;border-color:transparent;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.doc button:first-child{flex:1}.doc .on{background:var(--mark);color:var(--ink)}
+section{display:flex;flex-direction:column;min-height:0}header{display:flex;gap:8px;padding:14px 24px;border-bottom:1px solid var(--line);align-items:center}header b{flex:1}
+.feed{flex:1;overflow:auto;padding:24px}.wrap{max-width:760px;margin:auto}.q{margin:22px 0 10px auto;width:fit-content;max-width:85%;background:var(--ink);color:#fff;padding:10px 16px;border-radius:16px 16px 3px 16px}
+.a{font:17px/1.75 'Source Serif 4',serif;white-space:pre-wrap;overflow-wrap:anywhere}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{background:var(--mark);border:0;font-size:13px}
+.src{background:#fffbe0;border-left:4px solid var(--mark);padding:10px 14px;margin-top:10px;font:14px/1.6 'Source Serif 4',serif}
+.ask{display:flex;gap:10px;padding:16px 24px;max-width:808px;width:100%;margin:auto}
+.quiz{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.quiz button{display:block;width:100%;text-align:left;margin-top:8px}.quiz .ok{background:var(--mint)}.quiz .no{background:var(--rose)}
+.toast{position:fixed;bottom:90px;right:20px;background:var(--ink);color:#fff;border:2px solid var(--mark);padding:10px 16px;border-radius:10px;max-width:320px}
+@media(max-width:760px){.land,.app{grid-template-columns:1fr}.app{height:auto}aside{max-height:45vh}section{height:90vh}}
+:root{--ink:#070b2b;--paper:#fff;--line:#070b2b;--blue:#2b2bff;--mint:#5cf2a8;--rose:#ff8fa3;--mark:#ffe100}
+button,input,.box,.quiz{border-width:2px}button:hover{box-shadow:4px 4px 0 var(--mark);transform:translate(-2px,-2px)}button:active{box-shadow:none;transform:none}
+.land{max-width:none;padding:32px max(32px,calc(50% - 540px));background:var(--ink);color:#fff}.box{color:var(--ink);box-shadow:12px 12px 0 var(--mark);animation:up .6s both}
+h1 mark{background:linear-gradient(var(--mark),var(--mark)) no-repeat left/0 100%;animation:sweep .9s .4s forwards;color:#fff}
+.demo{animation:up .6s .8s both}
+.doc,.chips button{animation:up .35s both}.q{animation:right .35s both;background:var(--blue)}.a,.src{animation:up .35s both}
+.quiz{box-shadow:6px 6px 0 var(--ink);animation:up .45s both}.quiz .ok{animation:pop .4s}.quiz .no{animation:shake .4s}
+.drop{border-color:var(--mark)}.drop.over{transform:scale(1.04);transition:.2s}header{border-bottom:3px solid var(--ink)}
+.toast{animation:up .3s both;font-weight:600}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}@keyframes right{from{opacity:0;transform:translateX(32px)}}
+@keyframes sweep{to{background-size:100% 100%;color:var(--ink)}}@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.land{position:relative;overflow:hidden;background:linear-gradient(120deg,#070b2b,#2416a8,#070b2b,#7a1fa2);background-size:300% 300%;animation:flow 12s ease infinite}.land>*{position:relative}
+.fly{position:absolute!important;bottom:-90px;width:46px;height:60px;border-radius:6px;background:repeating-linear-gradient(#fff 0 8px,#9aa6d6 8px 10px);opacity:.25;animation:fly 11s linear infinite}
+.box{transition:.3s}.box:hover{transform:rotate(-1deg) scale(1.02)}input{transition:.2s}input:focus{transform:scale(1.02);box-shadow:0 0 0 4px var(--mark)}
+.drop{animation:pulse 2.4s infinite}.quiz:nth-of-type(2){animation-delay:.12s}.quiz:nth-of-type(3){animation-delay:.24s}
+.chips button:nth-child(2){animation-delay:.1s}.chips button:nth-child(3){animation-delay:.2s}
+.dots i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%;background:var(--blue);animation:hop .9s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.toast::before{content:'';display:inline-block;width:14px;height:14px;margin-right:8px;border:3px solid var(--mark);border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:spin .7s linear infinite}
+.toast.bad::before{display:none}.bit{position:fixed;width:9px;height:14px;pointer-events:none;z-index:9;animation:burst .9s ease-out forwards}
+@keyframes flow{50%{background-position:100% 50%}}@keyframes fly{to{transform:translateY(-120vh) rotate(360deg)}}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #ffe10033}}@keyframes hop{50%{transform:translateY(-9px)}}@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+</style>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
 <script>
-const html=htm.bind(React.createElement),{useState,useEffect}=React;
+const html=htm.bind(React.createElement),{useState,useEffect,useRef}=React;
+function confetti(x,y){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ for(let i=0;i<28;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`left:${x}px;top:${y}px;background:${['#ffe100','#2b2bff','#5cf2a8','#ff5c8a'][i%4]};--x:${Math.random()*280-140}px;--y:${Math.random()*260-150}px`;document.body.append(b);setTimeout(()=>b.remove(),950)}}
 function App(){
- const [token,setToken]=useState(''),[email,setE]=useState(''),[pw,setP]=useState(''),[docs,setDocs]=useState([]),[doc,setDoc]=useState(''),[chat,setChat]=useState([]),[q,setQ]=useState(''),[quiz,setQuiz]=useState([]),[picks,setPicks]=useState({}),[msg,setMsg]=useState('');
- async function api(path,body,method){
+ const [token,setToken]=useState(''),[email,setEmail]=useState(''),[pw,setPw]=useState(''),[docs,setDocs]=useState([]),[doc,setDoc]=useState(''),[chat,setChat]=useState([]),[q,setQ]=useState(''),[quiz,setQuiz]=useState([]),[picks,setPicks]=useState({}),[busy,setBusy]=useState(''),[err,setErr]=useState(''),[open,setOpen]=useState(''),[over,setOver]=useState(false);
+ const end=useRef();
+ useEffect(()=>{end.current&&end.current.scrollIntoView({block:'nearest'})},[chat,quiz]);
+ async function call(path,body,method){
   const file=body instanceof FormData;
   const r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),headers:{Authorization:'Bearer '+token,...(body&&!file?{'Content-Type':'application/json'}:{})},body:file?body:body&&JSON.stringify(body)});
-  const d=await r.json().catch(()=>({error:'Request failed (file may be over 10 MB)'}));
-  if(!r.ok)throw Error(d.error);return d}
- const run=async f=>{setMsg('Working...');try{await f();setMsg('')}catch(e){setMsg(e.message)}};
- async function ask(){
-  const r=await fetch('/api/ask',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({question:q,doc_id:doc})});
-  if(!r.ok)throw Error((await r.json()).error);
-  const item={question:q,answer:'',sources:[]},rd=r.body.getReader(),dec=new TextDecoder();let buf='';
-  for(;;){const {done,value}=await rd.read();if(done)break;
-   buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.error||(r.status===413?'That file is over 10 MB.':'Server error. Check the terminal for details.'))}
+  return r}
+ const get=async(...a)=>(await call(...a)).json();
+ const run=async(label,f)=>{setBusy(label);setErr('');try{await f()}catch(e){setErr(e.message)}setBusy('')};
+ const load=async()=>setDocs(await get('docs'));
+ useEffect(()=>{if(token)run('Loading your library',async()=>{await load();setChat(await get('history'))})},[token]);
+ const sign=(e,a)=>{e.preventDefault();run('Signing in',async()=>setToken((await get(a,{email,password:pw})).token))};
+ const upload=f=>f&&run('Reading '+f.name,async()=>{const d=new FormData();d.append('file',f);const r=await get('docs',d);await load();setDoc(r.id)});
+ const ask=text=>text.trim()&&!busy&&run('Searching your pages',async()=>{
+  setQuiz([]);setQ('');const item={question:text,answer:'',sources:[]};setChat([...chat,item]);
+  const rd=(await call('ask',{question:text,doc_id:doc})).body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
    for(const l of lines){const d=JSON.parse(l);if(d.sources)item.sources=d.sources;else item.answer+=d.text}
-   setChat([...chat,{...item}])}
-  setQ('')}
- const load=async()=>setDocs(await api('docs'));
- useEffect(()=>{if(token)run(async()=>{await load();setChat(await api('history'))})},[token]);
- const login=a=>run(async()=>setToken((await api(a,{email,password:pw})).token));
- if(!token)return html`<h1>DocuMind</h1><p>Ask your PDFs. Get answers with page numbers.</p><input placeholder="Email" onChange=${e=>setE(e.target.value)}/><input type="password" placeholder="Password (8+)" onChange=${e=>setP(e.target.value)}/><button onClick=${()=>login('login')}>Log in</button><button onClick=${()=>login('register')}>Register</button><p>${msg}</p>`;
- return html`<h1>DocuMind</h1>
- <input type="file" accept=".pdf" onChange=${e=>{const f=new FormData();f.append('file',e.target.files[0]);run(async()=>{await api('docs',f);await load()})}}/>
- <div><select value=${doc} onChange=${e=>setDoc(e.target.value)}><option value="">All documents</option>${docs.map(d=>html`<option key=${d.id} value=${d.id}>${d.name}</option>`)}</select>
- ${doc&&html`<button onClick=${()=>run(async()=>{await api('docs/'+doc,null,'DELETE');setDoc('');await load()})}>Delete</button>`}
- <button onClick=${()=>run(async()=>{setPicks({});setQuiz(await api('quiz',{doc_id:doc}))})}>Make quiz</button></div>
- ${quiz.map((x,i)=>html`<div class="card" key=${i}>${x.question}<br/>${x.options.map((o,j)=>html`<button key=${j} onClick=${()=>setPicks({...picks,[i]:j})}>${o}</button>`)}${i in picks&&html`<p>${picks[i]===x.answer?'Correct':'Answer: '+x.options[x.answer]} (page ${x.page})</p>`}</div>`)}
- ${chat.map((c,i)=>html`<div class="card" key=${i}><b>${c.question}</b><br/>${c.answer}${c.sources.map((s,j)=>html`<details key=${j}><summary>${s.doc}, page ${s.page}</summary>${s.text}</details>`)}</div>`)}
- <p>${msg}</p><input style=${{width:'70%'}} value=${q} placeholder="Ask a question" onChange=${e=>setQ(e.target.value)}/><button onClick=${()=>run(ask)}>Ask</button>`}
+   setChat([...chat,{...item}])}});
+ const makeQuiz=()=>run('Writing your quiz',async()=>{setPicks({});setQuiz(await get('quiz',{doc_id:doc}))});
+ const toast=(busy||err)&&html`<div class=${busy?'toast':'toast bad'} role="status">${busy?busy+'…':err}</div>`;
+ if(!token)return html`<div class="land">${[5,22,41,63,82,94].map((l,i)=>html`<span key=${l} class="fly" aria-hidden="true" style=${{left:l+'%',animationDelay:-i*1.9+'s'}}></span>`)}<div><h1>Ask your notes. <mark>See the page.</mark></h1>
+  <p class="demo">What causes a deadlock?<br/>Four conditions must hold at once, including circular wait. <mark>page 12</mark></p></div>
+  <form class="box" onSubmit=${e=>sign(e,'login')}><h2>DocuMind</h2><input type="email" aria-label="Email" placeholder="Email" onChange=${e=>setEmail(e.target.value)}/><input type="password" aria-label="Password" placeholder="Password, 8 or more characters" onChange=${e=>setPw(e.target.value)}/>
+  <button class="main" disabled=${!!busy}>Log in</button><button type="button" disabled=${!!busy} onClick=${e=>sign(e,'register')}>Create account</button></form>${toast}</div>`;
+ const name=(docs.find(d=>d.id===doc)||{}).name||'All documents';
+ const score=quiz.filter((x,i)=>picks[i]===x.answer).length;
+ return html`<div class="app"><aside><h2>DocuMind</h2>
+  <label class=${'drop'+(over?' over':'')} tabIndex="0" onDragOver=${e=>{e.preventDefault();setOver(true)}} onDragLeave=${()=>setOver(false)} onDrop=${e=>{e.preventDefault();setOver(false);upload(e.dataTransfer.files[0])}}>Drop a PDF here or click to choose<input type="file" accept=".pdf" hidden onChange=${e=>{upload(e.target.files[0]);e.target.value=''}}/></label>
+  <div class="doc"><button class=${doc?'':'on'} onClick=${()=>setDoc('')}>All documents</button></div>
+  ${docs.map(d=>html`<div class="doc" key=${d.id}><button class=${doc===d.id?'on':''} title=${d.name} onClick=${()=>setDoc(d.id)}>${d.name}</button><button aria-label="Delete document" onClick=${()=>confirm('Delete '+d.name+'?')&&run('Deleting',async()=>{await call('docs/'+d.id,null,'DELETE');setDoc('');await load()})}>✕</button></div>`)}
+  <button style=${{marginTop:'auto'}} class="main" onClick=${()=>location.reload()}>Log out</button></aside>
+ <section><header><b>${name}</b><button disabled=${!!busy||!docs.length} onClick=${makeQuiz}>Quiz me</button></header>
+  <div class="feed"><div class="wrap">
+  ${!chat.length&&!quiz.length&&html`<h2>${docs.length?'What do you want to know?':'Add your first PDF to begin'}</h2>${docs.length>0&&html`<div class="chips">${['Summarise the main ideas','List the key definitions','What should I revise first?'].map(s=>html`<button key=${s} onClick=${()=>ask(s)}>${s}</button>`)}</div>`}`}
+  ${chat.map((c,i)=>html`<div key=${i}><div class="q">${c.question}</div><div class="a">${c.answer||html`<span class="dots" aria-label="Thinking"><i></i><i></i><i></i></span>`}</div><div class="chips">${c.sources.map((s,j)=>html`<button key=${j} onClick=${()=>setOpen(open===i+'-'+j?'':i+'-'+j)}>${s.doc}, page ${s.page}</button>`)}</div>${c.sources.map((s,j)=>open===i+'-'+j&&html`<div class="src" key=${j}>${s.text}…</div>`)}</div>`)}
+  ${quiz.length>0&&html`<h2>Score: ${score} of ${quiz.length}</h2>`}
+  ${quiz.map((x,i)=>html`<div class="quiz" key=${i}><b>${x.question}</b>${x.options.map((o,j)=>html`<button key=${j} class=${i in picks?(j===x.answer?'ok':j===picks[i]?'no':''):''} onClick=${e=>{if(i in picks)return;setPicks({...picks,[i]:j});if(j===x.answer)confetti(e.clientX,e.clientY)}}>${o}</button>`)}${i in picks&&html`<p>See page ${x.page}</p>`}</div>`)}
+  <div ref=${end}></div></div></div>
+  <form class="ask" onSubmit=${e=>{e.preventDefault();ask(q)}}><input aria-label="Question" value=${q} placeholder="Ask about your documents" onChange=${e=>setQ(e.target.value)}/><button class="main" disabled=${!!busy}>Ask</button></form></section>${toast}</div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 </script>
