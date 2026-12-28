@@ -8,7 +8,7 @@ import rag
 
 load_dotenv()
 app = Flask(__name__, static_folder="static", static_url_path="")
-app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 SECRET = os.getenv("JWT_SECRET") or secrets.token_hex(32)
 if os.getenv("MONGO_URI"):
     from pymongo import MongoClient

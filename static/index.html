@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DocuMind</title>
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DocuMind</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f5f5fb;--card:#ffffffd9;--solid:#fff;--text:#14142b;--mute:#5d5d7a;--line:#e3e3ef;--a:#5b45f5;--a2:#a23ff0;--soft:#eeebff;--ok:#d5f7e5;--no:#ffe0e5;--shadow:0 12px 36px #2a1f7a17}
@@ -52,7 +52,7 @@ function App(){
  async function call(path,body,method){
   const file=body instanceof FormData;
   const r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),headers:{Authorization:'Bearer '+token,...(body&&!file?{'Content-Type':'application/json'}:{})},body:file?body:body&&JSON.stringify(body)});
-  if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.error||(r.status===413?'That file is over 10 MB.':'Server error. Check the terminal.'))}return r}
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.error||(r.status===413?'That file is over 4 MB.':'Server error. Check the terminal.'))}return r}
  const get=async(...a)=>(await call(...a)).json();
  const run=async(label,f)=>{setBusy(label);setErr('');try{await f()}catch(e){setErr(e.message)}setBusy('')};
  const load=async()=>setDocs(await get('docs'));
@@ -75,7 +75,7 @@ function App(){
  const name=(docs.find(d=>d.id===doc)||{}).name||'All documents';
  const pick=id=>{setDoc(id);setMenu(false);setQuiz(null)};
  return html`<div class="app"><aside class=${'glass'+(menu?' show':'')}><p class="logo">✦ DocuMind</p>
-  <label class=${'drop'+(over?' over':'')} onDragOver=${e=>{e.preventDefault();setOver(true)}} onDragLeave=${()=>setOver(false)} onDrop=${e=>{e.preventDefault();setOver(false);upload(e.dataTransfer.files[0])}}>＋ Add PDF<p>Click or drop, up to 10 MB</p><input type="file" accept=".pdf" style=${{position:'absolute',opacity:0,width:1}} onChange=${e=>{upload(e.target.files[0]);e.target.value=''}}/></label>
+  <label class=${'drop'+(over?' over':'')} onDragOver=${e=>{e.preventDefault();setOver(true)}} onDragLeave=${()=>setOver(false)} onDrop=${e=>{e.preventDefault();setOver(false);upload(e.dataTransfer.files[0])}}>＋ Add PDF<p>Click or drop, up to 4 MB</p><input type="file" accept=".pdf" style=${{position:'absolute',opacity:0,width:1}} onChange=${e=>{upload(e.target.files[0]);e.target.value=''}}/></label>
   ${docs.length>3&&html`<input aria-label="Search documents" placeholder="Search documents" value=${find} onChange=${e=>setFind(e.target.value)}/>`}
   <div class="list"><div class="row"><button class=${doc?'':'on'} onClick=${()=>pick('')}>📚 All documents (${docs.length})</button></div>
   ${docs.filter(d=>d.name.toLowerCase().includes(find.toLowerCase())).map(d=>html`<div class="row" key=${d.id}><button class=${doc===d.id?'on':''} title=${d.name} onClick=${()=>pick(d.id)}>📄 ${d.name}</button><button disabled=${!!busy} aria-label=${'Delete '+d.name} onClick=${()=>del===d.id?run('Deleting',async()=>{await call('docs/'+d.id,null,'DELETE');if(doc===d.id)setDoc('');await load()}):setDel(d.id)}>${del===d.id?'Sure?':'🗑'}</button></div>`)}</div>
