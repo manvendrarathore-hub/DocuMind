@@ -8,7 +8,7 @@ def embed(texts):
     global _model
     if _model is None:
         from fastembed import TextEmbedding
-        _model = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2", threads=1)
+        _model = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2", threads=1, specific_model_path=os.path.join(os.path.dirname(__file__), "model"))
     v = np.array(list(_model.embed(list(texts), batch_size=8)), dtype="float32")
     return v / np.linalg.norm(v, axis=1, keepdims=True)
 
